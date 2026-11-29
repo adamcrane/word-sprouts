@@ -18,10 +18,19 @@ const go = (s) => {
 };
 
 // ---------- sound + speech ----------
+// Pick the most natural English voice installed. Premium and Enhanced voices
+// (downloadable in macOS/iOS settings) sound far more human than compact ones.
+const FRIENDLY = ["Ava", "Zoe", "Allison", "Samantha", "Evan", "Nathan", "Susan", "Google US English", "Karen", "Moira", "Daniel"];
+const voiceScore = (v) => {
+  const id = `${v.name} ${v.voiceURI}`.toLowerCase();
+  const quality = id.includes("premium") ? 200 : id.includes("enhanced") ? 100 : 0;
+  const rank = FRIENDLY.findIndex((n) => v.name.startsWith(n));
+  return quality + (rank === -1 ? -1000 : 50 - rank) + (v.lang === "en-US" ? 5 : 0);
+};
 let voice;
 const pickVoice = () => {
   const vs = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-  voice = vs.find((v) => /Samantha|Google US English|Karen|Moira/.test(v.name)) || vs[0];
+  voice = vs.sort((a, b) => voiceScore(b) - voiceScore(a))[0];
 };
 speechSynthesis.onvoiceschanged = pickVoice;
 pickVoice();
@@ -30,8 +39,8 @@ function speak(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, ""));
   if (voice) u.voice = voice;
-  u.rate = 0.85;
-  u.pitch = 1.1;
+  u.rate = 0.92; // a touch slower than normal for young listeners
+  u.pitch = 1;
   speechSynthesis.speak(u);
 }
 
