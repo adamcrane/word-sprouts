@@ -20,7 +20,7 @@ const go = (s) => {
 // ---------- sound + speech ----------
 // Pick the most natural English voice installed. Premium and Enhanced voices
 // (downloadable in macOS/iOS settings) sound far more human than compact ones.
-const FRIENDLY = ["Ava", "Zoe", "Allison", "Samantha", "Evan", "Nathan", "Susan", "Google US English", "Karen", "Moira", "Daniel"];
+const FRIENDLY = ["Joelle", "Ava", "Zoe", "Allison", "Samantha", "Evan", "Nathan", "Susan", "Google US English", "Karen", "Moira", "Daniel"];
 const voiceScore = (v) => {
   const id = `${v.name} ${v.voiceURI}`.toLowerCase();
   const quality = id.includes("premium") ? 200 : id.includes("enhanced") ? 100 : 0;
