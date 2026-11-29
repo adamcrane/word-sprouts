@@ -499,7 +499,7 @@ export const SKILLS = [
       if (Math.random() < 0.5) {
         return {
           prompt: `Find the little letter for  ${L}`,
-          say: `Find the lowercase letter that matches capital ${L}.`,
+          say: `Find the little letter that matches big ${L}.`,
           speakChoices: false,
           choices: choicesWith(L.toLowerCase(), others.map((x) => x.toLowerCase())),
           answer: L.toLowerCase(),
@@ -508,7 +508,7 @@ export const SKILLS = [
       }
       return {
         prompt: `Find the big letter for  ${L.toLowerCase()}`,
-        say: `Find the capital letter that matches lowercase ${L}.`,
+        say: `Find the big letter that matches little ${L}.`,
         speakChoices: false,
         choices: choicesWith(L, others),
         answer: L,
@@ -533,7 +533,7 @@ export const SKILLS = [
           teach: true,
           letter: L,
           pics: [p1, p2, p3],
-          say: `This is the letter ${L}. ${L} makes the sound at the start of ${wordOf(p1)}, ${wordOf(p2)}, and ${wordOf(p3)}. ${wordOf(p1)}. ${wordOf(p2)}. ${wordOf(p3)}.`,
+          say: `This is ${L}. ${L} is for ${wordOf(p1)}. ${L} is for ${wordOf(p2)}. ${L} is for ${wordOf(p3)}.`,
         });
         out.push({
           prompt: `Which one starts with  ${L}?`,

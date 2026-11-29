@@ -12,7 +12,7 @@ let screen = { name: store.profiles().length ? "pick" : "edit", back: "pick" };
 const app = document.getElementById("app");
 
 const go = (s) => {
-  speechSynthesis.cancel();
+  stopSpeech();
   screen = s;
   render();
 };
@@ -35,13 +35,44 @@ const pickVoice = () => {
 speechSynthesis.onvoiceschanged = pickVoice;
 pickVoice();
 
-function speak(text) {
+// Pace by reading level: younger kids get a slower voice and longer pauses.
+// Pauses between phrases help more than slowing the voice, which warps it.
+const PACE = {
+  seed: { rate: 0.78, gap: 650 },
+  sprout: { rate: 0.85, gap: 450 },
+  default: { rate: 0.95, gap: 250 },
+};
+const currentPace = () => PACE[screen.pid && store.getProfile(screen.pid)?.level] || PACE.default;
+
+// speak("One sentence. Another?") or speak([question, ...choices]).
+// Each sentence or item is its own utterance, with a pause after it.
+let speechRun = 0;
+let utterances = []; // held so Safari doesn't garbage-collect them mid-sentence
+function stopSpeech() {
+  speechRun++;
+  utterances = [];
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, ""));
-  if (voice) u.voice = voice;
-  u.rate = 0.92; // a touch slower than normal for young listeners
-  u.pitch = 1;
-  speechSynthesis.speak(u);
+}
+function speak(parts) {
+  stopSpeech();
+  const run = speechRun;
+  const phrases = [parts].flat()
+    .map((t) => t.replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/ \+ /g, " plus "))
+    .flatMap((t) => t.split(/(?<=[.?!])\s+/))
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const { rate, gap } = currentPace();
+  const next = (i) => {
+    if (run !== speechRun || i >= phrases.length) return;
+    const u = new SpeechSynthesisUtterance(phrases[i]);
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    u.pitch = 1;
+    u.onend = () => setTimeout(() => next(i + 1), gap);
+    utterances.push(u);
+    speechSynthesis.speak(u);
+  };
+  next(0);
 }
 
 let audio;
@@ -182,7 +213,7 @@ const views = {
     }
     const answered = st.picked != null;
     const right = answered && st.picked === q.answer;
-    const fullSay = () => speak(q.speakChoices === false ? q.say : q.say + " " + q.choices.join(". ") + ".");
+    const fullSay = () => speak(q.speakChoices === false ? q.say : [q.say, ...q.choices]);
     // Pre-readers hear the choices too, without tapping 🔊.
     const preReader = store.getProfile(st.pid).level === "seed";
     // Always advance from the latest state (cur), never a stale closure.
@@ -210,7 +241,7 @@ const views = {
         thud();
         // Missed questions come back once at the end of the round.
         if (!isRetry) s.queue = [...st.queue, { ...q, retry: true }];
-        speak(`The answer is ${q.answer.replace(" + ", " plus ")}. ${q.explain || ""}`);
+        speak([`The answer is ${q.answer}.`, q.explain || ""]);
         go(s);
       }
     };
