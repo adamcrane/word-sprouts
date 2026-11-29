@@ -611,7 +611,7 @@ export const SKILLS = [
         const [one, many, wrong] = pick(IRREGULAR_PLURALS);
         return {
           prompt: `One ${one}, two ___`,
-          say: `One ${one}. Two what?`,
+          say: `One ${one}. Two ___.`,
           choices: choicesWith(many, wrong),
           answer: many,
           explain: `One ${one}, two ${many}. This word doesn't follow the usual rule!`,
@@ -620,7 +620,7 @@ export const SKILLS = [
       const [now, past, wrong] = pick(IRREGULAR_PAST);
       return {
         prompt: `Today I ${now}. Yesterday I ___.`,
-        say: `Today I ${now}. Yesterday I what?`,
+        say: `Today I ${now}. Yesterday I ___.`,
         choices: choicesWith(past, wrong),
         answer: past,
         explain: `Today I ${now}. Yesterday I ${past}.`,
@@ -636,7 +636,7 @@ export const SKILLS = [
       const [sentence, answer, wrong] = pick(HOMOPHONES);
       return {
         prompt: `Which word fits?\n${sentence}`,
-        say: `Which word fits? ${sentence.replace("___", "blank")}`,
+        say: `Which word fits? ${sentence}`,
         speakChoices: false,
         choices: choicesWith(answer, wrong),
         answer,

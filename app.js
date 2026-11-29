@@ -38,14 +38,15 @@ pickVoice();
 // Pace by reading level: younger kids get a slower voice and longer pauses.
 // Pauses between phrases help more than slowing the voice, which warps it.
 const PACE = {
-  seed: { rate: 0.78, gap: 650 },
-  sprout: { rate: 0.85, gap: 450 },
-  default: { rate: 0.95, gap: 250 },
+  seed: { rate: 0.85, gap: 850 },
+  sprout: { rate: 0.9, gap: 600 },
+  default: { rate: 0.95, gap: 400 },
 };
 const currentPace = () => PACE[screen.pid && store.getProfile(screen.pid)?.level] || PACE.default;
 
 // speak("One sentence. Another?") or speak([question, ...choices]).
 // Each sentence or item is its own utterance, with a pause after it.
+// A blank (___) is spoken as "blank" with a pause on each side.
 let speechRun = 0;
 let utterances = []; // held so Safari doesn't garbage-collect them mid-sentence
 function stopSpeech() {
@@ -59,6 +60,8 @@ function speak(parts) {
   const phrases = [parts].flat()
     .map((t) => t.replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/ \+ /g, " plus "))
     .flatMap((t) => t.split(/(?<=[.?!])\s+/))
+    .flatMap((t) => t.split(/\s*(___)\s*/).map((piece) => (piece === "___" ? "blank" : piece)))
+    .filter((t) => /\w/.test(t))
     .map((t) => t.trim())
     .filter(Boolean);
   const { rate, gap } = currentPace();
